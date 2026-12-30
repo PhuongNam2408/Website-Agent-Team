@@ -1,0 +1,15 @@
+{
+  "ten": "Website có form lưu dữ liệu",
+  "nguong_dat": 9,
+  "tieu_chi": [
+    { "ma": "tra-ve-200", "ten": "Trang chủ mở được", "diem": 1, "bat_buoc": true },
+    { "ma": "khong-loi-console", "ten": "Không có lỗi JavaScript", "diem": 1, "bat_buoc": true },
+    { "ma": "khop-giao-keo", "ten": "Tên các ô trong form đúng bản giao kèo", "diem": 1, "bat_buoc": true },
+    { "ma": "gui-form", "ten": "Điền form, bấm gửi, đăng ký xuất hiện trong danh sách", "diem": 3, "bat_buoc": true },
+    { "ma": "chan-so-sai", "ten": "Số điện thoại sai bị chặn và có câu báo lỗi", "diem": 1, "bat_buoc": true },
+    { "ma": "giu-du-lieu", "ten": "Khởi động lại vẫn còn dữ liệu", "diem": 1, "bat_buoc": true },
+    { "ma": "khoa-quan-tri", "ten": "Danh sách đăng ký không mở được khi thiếu mật khẩu", "diem": 1, "bat_buoc": true },
+    { "ma": "vua-dien-thoai", "ten": "Không phải cuộn ngang ở màn hình 360 px", "diem": 1, "bat_buoc": true, "rong": 360 },
+    { "ma": "co-nhan", "ten": "Ô nào cũng có nhãn, chữ trong ô từ 16 px", "diem": 1, "bat_buoc": false }
+  ]
+}

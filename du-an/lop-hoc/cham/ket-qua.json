@@ -1,0 +1,86 @@
+{
+  "ket_luan": "PASS",
+  "diem": 10,
+  "nguong_dat": 9,
+  "thang": "Website có form lưu dữ liệu",
+  "bam_thang": "9be4d2babcdf",
+  "bam_web": "f5a18e2d83569f70",
+  "luc": "2026-12-30T17:26:11.418Z",
+  "tieu_chi": [
+    {
+      "ma": "tra-ve-200",
+      "ten": "Trang chủ mở được",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Trang chủ trả về mã 200."
+    },
+    {
+      "ma": "khong-loi-console",
+      "ten": "Không có lỗi JavaScript",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Không có lỗi."
+    },
+    {
+      "ma": "khop-giao-keo",
+      "ten": "Tên các ô trong form đúng bản giao kèo",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Đủ 4 ô, đúng tên."
+    },
+    {
+      "ma": "gui-form",
+      "ten": "Điền form, bấm gửi, đăng ký xuất hiện trong danh sách",
+      "diem_toi_da": 3,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Trang báo thành công và danh sách có đúng dòng vừa gửi.",
+      "anh": "form-ket-qua.png"
+    },
+    {
+      "ma": "chan-so-sai",
+      "ten": "Số điện thoại sai bị chặn và có câu báo lỗi",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Bị chặn và có câu báo lỗi.",
+      "anh": "form-so-sai.png"
+    },
+    {
+      "ma": "giu-du-lieu",
+      "ten": "Khởi động lại vẫn còn dữ liệu",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Khởi động lại máy chủ, dòng đăng ký vẫn còn."
+    },
+    {
+      "ma": "khoa-quan-tri",
+      "ten": "Danh sách đăng ký không mở được khi thiếu mật khẩu",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Không có mật khẩu thì trả về mã 401."
+    },
+    {
+      "ma": "vua-dien-thoai",
+      "ten": "Không phải cuộn ngang ở màn hình 360 px",
+      "diem_toi_da": 1,
+      "bat_buoc": true,
+      "trang_thai": "PASS",
+      "ly_do": "Vừa khít 360 px.",
+      "anh": "dien-thoai.png"
+    },
+    {
+      "ma": "co-nhan",
+      "ten": "Ô nào cũng có nhãn, chữ trong ô từ 16 px",
+      "diem_toi_da": 1,
+      "bat_buoc": false,
+      "trang_thai": "PASS",
+      "ly_do": "Đủ nhãn, chữ đủ lớn."
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "ghi_chu": "Mỗi agent chỉ được ghi vào phần của mình. Sửa file này là sửa luật của cả đội.",
+  "dieu-phoi": ["du-an/*/yeu-cau.md", "du-an/*/giao-keo.json", "du-an/*/tien-do.md"],
+  "thiet-ke": ["du-an/*/thiet-ke/**"],
+  "frontend": ["du-an/*/web/public/**"],
+  "backend": ["du-an/*/web/*", "du-an/*/web/api/**"],
+  "kiem-thu": ["du-an/*/kiem-thu/**"],
+  "ha-tang": ["du-an/*/trien-khai.json", "du-an/*/web/Dockerfile", "du-an/*/web/.dockerignore"],
+  "cham-diem": ["du-an/*/cham/**"]
+}

@@ -1,0 +1,7 @@
+{
+  "ghi_chu": "Chép file này thành cau-hinh.json rồi điền thông tin thật. cau-hinh.json không bao giờ được đưa lên git. Không ghi token vào đây.",
+  "ten_mien": "vi-du.com",
+  "coolify": "https://coolify.vi-du.com",
+  "kho_image": "ghcr.io/ten-github",
+  "may_chu": { "ram_gb": 0, "o_dia_gb": 0 }
+}

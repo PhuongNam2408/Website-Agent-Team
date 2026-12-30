@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+du-lieu/
+ket-qua-demo/
+.claude/settings.local.json
+.claude/agent-memory-local/
+.DS_Store
+cau-hinh.json

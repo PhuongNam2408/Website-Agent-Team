@@ -1,0 +1,19 @@
+{
+  "ghi_chu": "Bản giao kèo chung. Frontend và Backend cùng làm theo file này; tên ở đây là tên duy nhất đúng.",
+  "form": {
+    "gui_toi": "POST /api/dang-ky",
+    "o": [
+      { "ten": "ho_ten", "nhan": "Tên học sinh", "bat_buoc": true, "vi_du": "Nguyễn Minh Anh" },
+      { "ten": "lop", "nhan": "Lớp", "bat_buoc": true, "chon": ["9", "10", "11", "12"], "vi_du": "9" },
+      { "ten": "so_dien_thoai", "nhan": "Số điện thoại phụ huynh", "bat_buoc": true, "vi_du": "0901 234 567", "vi_du_sai": "12345" },
+      { "ten": "buoi", "nhan": "Buổi học thử", "bat_buoc": true, "chon": ["thu-bay-chieu", "chu-nhat-sang"], "vi_du": "thu-bay-chieu" }
+    ],
+    "thanh_cong": { "ma": 201, "than": { "ok": true } },
+    "sai_du_lieu": { "ma": 422, "than": { "ok": false, "loi": { "<ten_o>": "<câu báo lỗi tiếng Việt>" } } }
+  },
+  "quan_tri": {
+    "danh_sach": "GET /quan-tri/dang-ky.csv",
+    "bao_ve": "HTTP Basic, mật khẩu lấy từ biến môi trường MA_QUAN_TRI"
+  },
+  "suc_khoe": "GET /suc-khoe"
+}
