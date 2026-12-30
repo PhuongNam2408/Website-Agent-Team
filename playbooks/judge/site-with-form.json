@@ -1,0 +1,15 @@
+{
+  "name": "Website with a form that saves data",
+  "pass_score": 9,
+  "criteria": [
+    { "id": "home-returns-200", "name": "The home page opens", "points": 1, "required": true },
+    { "id": "no-console-errors", "name": "No JavaScript errors", "points": 1, "required": true },
+    { "id": "matches-contract", "name": "Form field names match the contract", "points": 1, "required": true },
+    { "id": "submit-form", "name": "Fill in the form, submit it, and find it in the list", "points": 3, "required": true },
+    { "id": "rejects-bad-input", "name": "Bad input is rejected with an error message", "points": 1, "required": true },
+    { "id": "keeps-data", "name": "Data survives a restart", "points": 1, "required": true },
+    { "id": "admin-is-locked", "name": "The submission list needs a password", "points": 1, "required": true },
+    { "id": "fits-phone", "name": "No sideways scrolling on a 360 px screen", "points": 1, "required": true, "width": 360 },
+    { "id": "fields-are-readable", "name": "Every field has a label and text of at least 16 px", "points": 1, "required": false }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "note": "Copy this file to config.json and fill in your real values. config.json is never committed. Do not put tokens here.",
+  "domain": "example.com",
+  "coolify": "https://coolify.example.com",
+  "image_registry": "ghcr.io/your-github-name",
+  "server": { "ram_gb": 0, "disk_gb": 0 }
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red Pen Writing Class: learn to write by being corrected</title>
+<meta name="description" content="Small-group writing classes for grades 9 to 12. Book a trial lesson.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 14l2-5 8-8 3 3-8 8z' fill='%23C2143A'/></svg>">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="class-name">Red Pen Writing Class</p>
+    <h1>You write a sentence. We fix it together.</h1>
+    <p>Small-group writing classes for grades 9 to 12. No model essays, no memorizing. In every lesson students write at least one paragraph and take the corrected version home.</p>
+    <p><a class="button" href="#sign-up">Book a trial lesson</a></p>
+  </header>
+
+  <section aria-labelledby="t-sample">
+    <h2 id="t-sample">A paragraph, before and after</h2>
+    <div class="sample">
+      <p class="sentence"><del>The river in my village is very beautiful.</del> <ins>At noon the river is so clear you can see the shadow of a fish cross the washing steps.</ins></p>
+      <p class="note">“Very beautiful” tells me. Now let me see it.</p>
+      <p class="sentence"><del>I love my grandmother very much.</del> <ins>Grandma still saves me the chicken wing, though I have told her many times I no longer like it.</ins></p>
+      <p class="note">The word “love” is gone, and I believe it more.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="t-lesson">
+    <h2 id="t-lesson">How a trial lesson runs</h2>
+    <ol>
+      <li><strong>First 15 minutes:</strong> your child writes a short paragraph on a topic they choose.</li>
+      <li><strong>Next 45 minutes:</strong> the group reads and corrects together, including your child's work.</li>
+      <li><strong>Last half hour:</strong> your child rewrites the paragraph, and the teacher talks with you.</li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="t-schedule">
+    <h2 id="t-schedule">Trial schedule</h2>
+    <table>
+      <thead><tr><th scope="col">Session</th><th scope="col">Time</th><th scope="col">For</th></tr></thead>
+      <tbody>
+        <tr><td>Saturday afternoon</td><td>14:00 to 15:30</td><td>Grades 9, 10</td></tr>
+        <tr><td>Sunday morning</td><td>8:30 to 10:00</td><td>Grades 11, 12</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="sign-up" aria-labelledby="t-form">
+    <h2 id="t-form">Book a trial lesson</h2>
+    <form novalidate>
+      <div class="field"><label for="student_name">Student name</label><input id="student_name" name="student_name" autocomplete="off" required><p class="error" id="error-student_name"></p></div>
+      <div class="field"><label for="grade">Grade</label><select id="grade" name="grade" required><option value="">Choose a grade</option><option value="9">Grade 9</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select><p class="error" id="error-grade"></p></div>
+      <div class="field"><label for="parent_phone">Parent's phone number</label><input id="parent_phone" name="parent_phone" type="tel" inputmode="tel" autocomplete="tel" required><p class="error" id="error-parent_phone"></p></div>
+      <div class="field"><label for="session">Trial session</label><select id="session" name="session" required><option value="">Choose a session</option><option value="saturday-afternoon">Saturday afternoon, 14:00</option><option value="sunday-morning">Sunday morning, 8:30</option></select><p class="error" id="error-session"></p></div>
+      <button class="button" type="submit">Book a trial lesson</button>
+      <p class="privacy">We only use your number to call and confirm the lesson.</p>
+      <p class="error" id="error-general" role="alert"></p>
+    </form>
+    <div class="done" data-result="success" role="status" hidden></div>
+  </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>

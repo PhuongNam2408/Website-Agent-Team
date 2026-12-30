@@ -1,0 +1,79 @@
+{
+  "backend/save-submissions.md": {
+    "version": 1,
+    "hash": "9a258b992b304b76",
+    "at": "2026-12-30T23:49:58.591Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "coordinator/new-website.md": {
+    "version": 1,
+    "hash": "97c9790c8f898448",
+    "at": "2026-12-30T23:49:58.587Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "coordinator/small-change.md": {
+    "version": 1,
+    "hash": "6ba93a47edfbc7a0",
+    "at": "2026-12-30T23:49:58.589Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "designer/landing-page.md": {
+    "version": 1,
+    "hash": "374bcf9af5a24c3e",
+    "at": "2026-12-30T23:49:58.590Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "frontend/signup-form.md": {
+    "version": 1,
+    "hash": "a48a3b0baec166ff",
+    "at": "2026-12-30T23:49:58.590Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "infra/https-redirect-loop.md": {
+    "version": 1,
+    "hash": "358a22dea89e056c",
+    "at": "2026-12-30T23:49:58.592Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "infra/new-site-on-coolify.md": {
+    "version": 1,
+    "hash": "d57956476115ea21",
+    "at": "2026-12-30T23:49:58.593Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "judge/design-mockup.md": {
+    "version": 1,
+    "hash": "6474250f13f414cb",
+    "at": "2026-12-30T23:49:58.593Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "judge/how-to-judge.md": {
+    "version": 1,
+    "hash": "825a9f193ba52983",
+    "at": "2026-12-30T23:49:58.595Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "judge/site-with-form.json": {
+    "version": 1,
+    "hash": "08f502f313c42fad",
+    "at": "2026-12-30T23:49:58.596Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  },
+  "tester/test-a-form.md": {
+    "version": 1,
+    "hash": "c2dd61e0329e8be6",
+    "at": "2026-12-30T23:49:58.591Z",
+    "reason": "Starter version",
+    "approved_by": "user"
+  }
+}

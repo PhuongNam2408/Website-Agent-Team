@@ -1,98 +1,98 @@
 # Website Agent Team
 
-Bạn mô tả website bằng tiếng Việt, một đội AI agent làm phần còn lại. Bạn chỉ nói chuyện với một agent điều phối.
+You describe a website, in any language. A team of AI agents does the rest, and you only talk to one of them: the coordinator.
 
-> **Đây là bản demo ý tưởng.** Phần máy (bộ chấm, cổng duyệt playbook, hook phân quyền, website mẫu) chạy thật và có test. Phần agent đã viết xong hướng dẫn nhưng **chưa được chạy trong Claude Code**. Chưa nối với Coolify thật.
+> **This is a demo of the idea.** The machinery (judging tool, playbook gate, ownership hook, sample website) really runs and has tests. The agents have their instructions, but **they have not built a website in Claude Code yet**. Nothing is connected to a real Coolify.
 
-## Xem trong một phút
+## See it in one minute
 
-Cần Node 22 trở lên và Chrome hoặc Edge. Không phải cài thêm gói nào, không tốn token.
+You need Node 22 or newer, and Chrome or Edge. There are no packages to install, and it uses no tokens.
 
 ```bash
-npm run demo     # xem đội xử lý một bài hỏng, từ lúc bị đánh trượt tới lúc rút ra bài học
-npm run web      # mở website mẫu ở http://localhost:3000
+npm run demo     # watch the team handle broken work, from failing it to learning from it
+npm run web      # open the sample website at http://localhost:3000
 ```
 
-Demo cố tình nộp một bài có hai lỗi. Agent chấm mở website bằng trình duyệt thật, điền form, bấm gửi, rồi cho **3,6/10**. Bản đã sửa được **10/10**.
+The demo hands in work with two bugs on purpose. The judge opens the website in a real browser, fills in the form, submits it, and gives it **3.6/10**. The fixed version gets **10/10**.
 
-![Bên trái: bảng lịch tràn khỏi màn hình điện thoại, vạch đỏ là mép màn hình. Bên phải: bản đã sửa vừa khít.](docs/anh/truoc-sau.png)
+![Left: the schedule table runs off the phone screen; the red line marks the screen edge. Right: the fixed version fits.](docs/images/before-after.png)
 
-## Đội gồm những ai
+## Who is on the team
 
 ```mermaid
 flowchart TD
-    B([Bạn]) <--> D[Điều phối]
-    D <--> TK[Thiết kế]
-    D <--> FE[Frontend]
-    D <--> BE[Backend]
-    D <--> KT[Kiểm thử]
-    D <--> HT[Hạ tầng]
-    D <-->|gửi bài, nhận điểm| CD[Chấm điểm]
-    TK -.- P1[(playbook)]
-    FE -.- P2[(playbook)]
-    BE -.- P3[(playbook)]
-    KT -.- P4[(playbook)]
-    HT -.- P5[(playbook)]
-    CD -.- P6[(playbook)]
-    D -.- P0[(playbook)]
+    U([You]) <--> C[Coordinator]
+    C <--> D[Designer]
+    C <--> F[Frontend]
+    C <--> B[Backend]
+    C <--> T[Tester]
+    C <--> I[Infra]
+    C <-->|sends work, gets a score| J[Judge]
+    D -.- P1[(playbooks)]
+    F -.- P2[(playbooks)]
+    B -.- P3[(playbooks)]
+    T -.- P4[(playbooks)]
+    I -.- P5[(playbooks)]
+    J -.- P6[(playbooks)]
+    C -.- P0[(playbooks)]
 ```
 
-- **Mỗi agent chỉ ghi được vào phần của mình.** Frontend thử sửa file của Backend thì bị chặn. Luật nằm trong [`quyen.json`](.claude/hooks/quyen.json).
-- **Agent chấm không sửa bài, và không nghe người làm giải thích.** Nó chỉ nhìn sản phẩm.
-- **Bản giao kèo chung** [`giao-keo.json`](du-an/lop-hoc/giao-keo.json) ghi tên từng ô dữ liệu, để Frontend và Backend không hiểu lệch nhau.
+- **Each agent can only write to its own part.** If Frontend tries to edit a Backend file, it is blocked. The rules are in [`ownership.json`](.claude/hooks/ownership.json).
+- **The judge never fixes the work and never hears the author's excuses.** It only looks at the result.
+- **A shared contract**, [`contract.json`](projects/writing-class/contract.json), names every data field so Frontend and Backend cannot misunderstand each other.
 
-## Playbook tự cập nhật thế nào
+## How playbooks update themselves
 
-Agent được tự viết playbook, nhưng không được tự công nhận.
+Agents write their own playbooks, but they cannot approve them.
 
 ```mermaid
 flowchart LR
-    A[Xong việc thật,<br>đã có điểm] --> B[Agent viết đề xuất]
-    B --> C{Của ai?}
-    C -->|Chuyên gia| D[Cổng chấm lại<br>bài cũ và bài mới]
-    D -->|Tốt hơn| E[Nhận, lưu phiên bản]
-    D -->|Không hơn| F[Loại, giữ bản cũ]
-    C -->|Agent chấm| G[Bạn duyệt]
+    A[Real work done<br>and scored] --> B[Agent writes<br>a proposal]
+    B --> C{Whose playbook?}
+    C -->|Specialist| D[Gate judges the old<br>and new work again]
+    D -->|Better| E[Accepted, new version saved]
+    D -->|Not better| F[Rejected, old version stays]
+    C -->|Judge| G[You decide]
     G --> E
 ```
 
-Cổng tự chấm lại cả hai bài, không tin điểm agent tự khai. Playbook của agent chấm luôn phải qua bạn, nếu không nó có thể tự hạ chuẩn. Loại bài chưa chấm được bằng máy, như thiết kế, cũng chờ bạn.
+The gate judges both pieces of work itself and ignores any score the agent claims. The judge's own playbooks always go through you, otherwise it could lower its own bar. Work that a machine cannot score yet, such as design, also waits for you.
 
 ```bash
-npm run playbook -- danh-sach
-npm run playbook -- quay-lai frontend/form-dang-ky.md
-npm run playbook -- kiem-tra      # tìm playbook bị sửa lén
+npm run playbook -- list
+npm run playbook -- rollback frontend/signup-form.md
+npm run playbook -- verify      # find playbooks changed behind the gate
 ```
 
-## Nên mở file nào trước
+## Which file to open first
 
-| Muốn biết | Mở |
+| To see | Open |
 | --- | --- |
-| Điều phối làm việc ra sao | [`tao-website/SKILL.md`](.claude/skills/tao-website/SKILL.md) |
-| Một agent trông thế nào | [`agents/cham-diem.md`](.claude/agents/cham-diem.md) |
-| Một playbook trông thế nào | [`lap-chuyen-huong-https.md`](playbooks/ha-tang/lap-chuyen-huong-https.md) |
-| Thang điểm trông thế nào | [`web-co-form.json`](playbooks/cham-diem/web-co-form.json) |
-| Một dự án đi qua đội để lại những gì | [`du-an/lop-hoc/`](du-an/lop-hoc) |
-| Phiếu điểm kèm ảnh | [`cham/ket-qua.md`](du-an/lop-hoc/cham/ket-qua.md) |
+| How the coordinator works | [`build-website/SKILL.md`](.claude/skills/build-website/SKILL.md) |
+| What an agent looks like | [`agents/judge.md`](.claude/agents/judge.md) |
+| What a playbook looks like | [`https-redirect-loop.md`](playbooks/infra/https-redirect-loop.md) |
+| What a rubric looks like | [`site-with-form.json`](playbooks/judge/site-with-form.json) |
+| What a project leaves behind | [`projects/writing-class/`](projects/writing-class) |
+| A scorecard with screenshots | [`judging/scorecard.md`](projects/writing-class/judging/scorecard.md) |
 
-`du-an/lop-hoc/` được viết tay làm mẫu, chưa phải sản phẩm do đội agent tự làm. Lớp học và nội dung trong đó là bịa.
+`projects/writing-class/` was written by hand as an example. The agents did not make it. The class and its content are made up.
 
-## Dùng với Claude Code
+## Use it with Claude Code
 
-Mở Claude Code trong thư mục này rồi gõ:
+Open Claude Code in this directory and type:
 
 ```
-/tao-website Làm website giới thiệu quán cà phê, có form đặt bàn
+/build-website A website for a coffee shop, with a form to book a table
 ```
 
-Đội sẽ dừng chờ bạn ba lần: duyệt yêu cầu, duyệt giao diện, duyệt lên bản chính thức.
+The team stops and waits for you three times: to approve the brief, the design, and going live.
 
-Chép `cau-hinh.mau.json` thành `cau-hinh.json` và điền tên miền của bạn. File đó không bị đưa lên git. Token không ghi vào file nào cả.
+Copy `config.example.json` to `config.json` and fill in your domain. Git ignores that file. Tokens never go into any file.
 
-## Còn thiếu gì
+## What is missing
 
-- Chạy trọn một website bằng agent thật.
-- Nối với Coolify: `scripts/trien-khai.mjs` mới chỉ in ra kế hoạch.
-- Repo mẫu Next.js và PostgreSQL. Website mẫu đang dùng Node thuần để chạy được ngay.
-- Thang điểm chấm bằng máy cho thiết kế và hạ tầng.
-- Hook không bắt được mọi cách ghi file bằng lệnh; `kiem-tra` sẽ phát hiện playbook bị đổi, nhưng không phát hiện mã trong `du-an/` bị ghi nhầm chủ.
+- One website built from start to finish by the real agents.
+- A connection to Coolify. `scripts/deploy.mjs` only prints the plan.
+- A Next.js and PostgreSQL starter. The sample website uses plain Node so it runs right away.
+- Rubrics that a machine can score for design and infrastructure.
+- The hook cannot catch every way to write a file from the shell. `verify` finds changed playbooks, but not code in `projects/` written by the wrong agent.

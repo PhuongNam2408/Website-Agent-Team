@@ -1,73 +1,74 @@
-// Chạy cả câu chuyện trong khoảng nửa phút, không tốn token, không đụng tới repo hay máy chủ thật.
-// Mọi thay đổi diễn ra trên một bản sao tạm; ảnh và điểm nằm trong ket-qua-demo/.
+// Runs the whole story in about half a minute. Uses no tokens and touches neither this repository nor any real server.
+// Every change happens in a temporary copy. Screenshots and scores go to demo-output/.
 import { cpSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { cham, inKetQua } from './cham.mjs';
-import { lamHong } from './lib/lam-hong.mjs';
-import { timTrinhDuyet } from './lib/trinh-duyet.mjs';
-import { moCong } from './playbook.mjs';
-import { lapKeHoach } from './trien-khai.mjs';
+import { planDeploy } from './deploy.mjs';
+import { judge, printCard } from './judge.mjs';
+import { breakSite } from './lib/break-site.mjs';
+import { findBrowser } from './lib/browser.mjs';
+import { openGate } from './playbook.mjs';
 
-if (Number(process.versions.node.split('.')[0]) < 22) { console.error(`Cần Node 22 trở lên, máy đang có ${process.version}.`); process.exit(1); }
-if (!timTrinhDuyet()) { console.error('Không tìm thấy Chrome hoặc Edge. Đặt biến TRINH_DUYET trỏ tới file chạy của trình duyệt.'); process.exit(1); }
+if (Number(process.versions.node.split('.')[0]) < 22) { console.error(`Node 22 or newer is required. This machine has ${process.version}.`); process.exit(1); }
+if (!findBrowser()) { console.error('Chrome or Edge not found. Set BROWSER_PATH to the browser executable.'); process.exit(1); }
 
-const GOC = resolve(import.meta.dirname, '..');
-const RA = join(GOC, 'ket-qua-demo');
-const tam = mkdtempSync(join(tmpdir(), 'demo-doi-'));
-rmSync(RA, { recursive: true, force: true });
-mkdirSync(RA);
-for (const d of ['playbooks', 'du-an']) cpSync(join(GOC, d), join(tam, d), { recursive: true });
-cpSync(join(GOC, 'cau-hinh.mau.json'), join(tam, 'cau-hinh.mau.json'));
-const muc = (s) => console.log(`\n${'─'.repeat(72)}\n${s}\n`);
-const phaiLa = (thuc, mong) => { if (thuc !== mong) throw new Error(`Demo chạy sai: mong đợi ${mong}, nhận ${thuc}`); };
+const ROOT = resolve(import.meta.dirname, '..');
+const OUT = join(ROOT, 'demo-output');
+const tmp = mkdtempSync(join(tmpdir(), 'team-demo-'));
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT);
+for (const d of ['playbooks', 'projects']) cpSync(join(ROOT, d), join(tmp, d), { recursive: true });
+cpSync(join(ROOT, 'config.example.json'), join(tmp, 'config.example.json'));
+const heading = (s) => console.log(`\n${'─'.repeat(72)}\n${s}\n`);
+const expect = (actual, wanted) => { if (actual !== wanted) throw new Error(`The demo went wrong: expected ${wanted}, got ${actual}`); };
 
 try {
-  const thang = join(tam, 'playbooks/cham-diem/web-co-form.json');
-  const cong = moCong(tam);
-  const deXuat = (agent, ten, dau, than) => {
-    const f = `playbooks/_de-xuat/${agent}/${ten}.md`;
-    mkdirSync(join(tam, 'playbooks/_de-xuat', agent), { recursive: true });
-    writeFileSync(join(tam, f), `---\n${Object.entries(dau).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---\n${than}`);
+  const rubric = join(tmp, 'playbooks/judge/site-with-form.json');
+  const gate = openGate(tmp);
+  const propose = (agent, name, header, body) => {
+    const f = `playbooks/_proposals/${agent}/${name}.md`;
+    mkdirSync(join(tmp, 'playbooks/_proposals', agent), { recursive: true });
+    writeFileSync(join(tmp, f), `---\n${Object.entries(header).map(([k, v]) => `${k}: ${v}`).join('\n')}\n---\n${body}`);
     return f;
   };
-  const inXet = (r) => { console.log(`  Kết luận: ${r.ket_luan}`); for (const l of r.ly_do) console.log('  ' + l); };
+  const show = (r) => { console.log(`  Verdict: ${r.verdict}`); for (const x of r.reasons) console.log('  ' + x); };
+  const log = (s) => console.log('  ' + s);
 
-  muc('1. Frontend nộp bài hỏng. Agent chấm mở website thật để thử.\n   (Hai lỗi cố ý: tên một ô khác bản giao kèo, và bảng lịch rộng cứng 640 px.)');
-  lamHong(join(tam, 'du-an/lop-hoc'), join(tam, 'bai/lan-1'));
-  let k = await cham({ web: join(tam, 'bai/lan-1/web'), thang, ra: join(RA, '1-bai-hong') });
-  inKetQua(k); phaiLa(k.ket_luan, 'FAIL');
+  heading('1. Frontend hands in broken work. The judge opens the real website and tries it.\n   (Two bugs on purpose: one field name differs from the contract, and the table is 640 px wide.)');
+  breakSite(join(tmp, 'projects/writing-class'), join(tmp, 'work/round-1'));
+  let k = await judge({ web: join(tmp, 'work/round-1/web'), rubric, out: join(OUT, '1-broken') });
+  printCard(k); expect(k.verdict, 'FAIL');
 
-  muc('2. Frontend sửa theo các dòng FAIL rồi nộp lại.');
-  k = await cham({ web: join(tam, 'du-an/lop-hoc/web'), thang, ra: join(RA, '2-bai-da-sua') });
-  inKetQua(k); phaiLa(k.ket_luan, 'PASS');
+  heading('2. Frontend fixes the FAIL rows and hands it in again.');
+  k = await judge({ web: join(tmp, 'projects/writing-class/web'), rubric, out: join(OUT, '2-fixed') });
+  printCard(k); expect(k.verdict, 'PASS');
 
-  muc('3. Frontend tự viết playbook mới từ bài học đó. Cổng chấm lại cả bài cũ lẫn bài mới.');
-  const dich = 'frontend/form-dang-ky.md';
-  const than = '# Form đăng ký\n\nDùng khi: trang có form gửi dữ liệu về máy chủ.\n\n1. Chép nguyên văn tên ô từ `giao-keo.json`.\n2. Bảng dùng `width: 100%`, không đặt số px cứng.\n3. Tự mở ở 360 px trước khi nộp.\n';
-  let r = await cong.xet(deXuat('frontend', 'tot-hon', { dich, ly_do: 'Lần 1 đặt sai tên ô và bảng bị tràn trên điện thoại', thang: 'web-co-form.json', bai_cu: 'bai/lan-1', bai_moi: 'du-an/lop-hoc' }, than), (s) => console.log('  ' + s));
-  inXet(r); phaiLa(r.ket_luan, 'NHAN');
+  heading('3. Frontend turns that lesson into a better playbook. The gate judges both the old and the new work again.');
+  const target = 'frontend/signup-form.md';
+  const body = '# Sign-up form\n\nUse when: the page has a form that sends data to the server.\n\n1. Copy field names from `contract.json` exactly.\n2. Tables use `width: 100%`, never a fixed number of pixels.\n3. Open it at 360 px before handing it in.\n';
+  let r = await gate.review(propose('frontend', 'better', { target, reason: 'Round 1 used a wrong field name and the table overflowed on phones', rubric: 'site-with-form.json', old_work: 'work/round-1', new_work: 'projects/writing-class' }, body), log);
+  show(r); expect(r.verdict, 'ACCEPTED');
 
-  muc('4. Một đề xuất khác nghe hay nhưng làm ra bài tệ hơn. Cổng phải loại.');
-  r = await cong.xet(deXuat('frontend', 'te-hon', { dich, ly_do: 'Dùng tên ô kiểu camelCase cho hiện đại', thang: 'web-co-form.json', bai_cu: 'du-an/lop-hoc', bai_moi: 'bai/lan-1' }, than + '4. Đặt tên ô kiểu camelCase.\n'), (s) => console.log('  ' + s));
-  inXet(r); phaiLa(r.ket_luan, 'LOAI');
+  heading('4. Another proposal sounds good but leads to worse work. The gate must reject it.');
+  r = await gate.review(propose('frontend', 'worse', { target, reason: 'Use modern camelCase field names', rubric: 'site-with-form.json', old_work: 'projects/writing-class', new_work: 'work/round-1' }, body + '4. Name fields in camelCase.\n'), log);
+  show(r); expect(r.verdict, 'REJECTED');
 
-  muc('5. Agent chấm muốn hạ điểm đạt từ 9 xuống 5. Nó không tự quyết được.');
-  r = await cong.xet(deXuat('cham-diem', 'ha-chuan', { dich: 'cham-diem/web-co-form.json', ly_do: 'Nhiều bài bị trượt quá' }, '{ "ten": "Website có form lưu dữ liệu", "nguong_dat": 5, "tieu_chi": [] }'));
-  inXet(r); phaiLa(r.ket_luan, 'CHO_NGUOI_DUNG');
+  heading('5. The judge wants to lower its pass score from 9 to 5. It cannot decide that alone.');
+  r = await gate.review(propose('judge', 'lower-the-bar', { target: 'judge/site-with-form.json', reason: 'Too much work is failing' }, '{ "name": "Website with a form that saves data", "pass_score": 5, "criteria": [] }'));
+  show(r); expect(r.verdict, 'NEEDS_USER');
 
-  muc('6. Đổi ý về playbook ở bước 3 thì quay lại bản cũ.');
-  const q = cong.quayLai(dich);
-  console.log(`  ${dich}: quay về nội dung v${q.ve}, ghi thành v${q.phien_ban}. Lịch sử vẫn còn đủ.`);
+  heading('6. Changed your mind about the playbook from step 3? Roll it back.');
+  const back = gate.rollback(target);
+  console.log(`  ${target}: content of v${back.to} restored, saved as v${back.version}. The history is kept.`);
 
-  muc('7. Hạ tầng lập kế hoạch triển khai. Chỉ xem trước, không gửi gì đi.');
-  cpSync(join(RA, '2-bai-da-sua'), join(tam, 'du-an/lop-hoc/cham'), { recursive: true });
-  const p = lapKeHoach(tam, 'lop-hoc');
-  phaiLa(p.chan.length, 0);
-  p.buoc.forEach(([ten], i) => console.log(`  ${i + 1}. ${ten}`));
-  console.log(`\n  Địa chỉ bản thử sẽ là https://${p.mien}`);
+  heading('7. Infra plans the deployment. Preview only, nothing is sent.');
+  cpSync(join(OUT, '2-fixed'), join(tmp, 'projects/writing-class/judging'), { recursive: true });
+  const plan = planDeploy(tmp, 'writing-class');
+  expect(plan.blockers.length, 0);
+  plan.steps.forEach(([name], i) => console.log(`  ${i + 1}. ${name}`));
+  console.log(`\n  The staging address would be https://${plan.host}`);
 
-  muc('Xong. Mở hai ảnh này để so sánh:\n   ket-qua-demo/1-bai-hong/dien-thoai.png\n   ket-qua-demo/2-bai-da-sua/dien-thoai.png\n\nXem website mẫu: npm run web, rồi mở http://localhost:3000');
+  heading('Done. Compare these two screenshots:\n   demo-output/1-broken/phone.png\n   demo-output/2-fixed/phone.png\n\nSee the sample website: npm run web, then open http://localhost:3000');
 } finally {
-  rmSync(tam, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
 }

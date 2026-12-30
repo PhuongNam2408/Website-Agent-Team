@@ -1,0 +1,7 @@
+{
+  "name": "writing-class",
+  "subdomain": { "staging": "writing-class-staging", "production": "writing-class" },
+  "port": 3000,
+  "volume": { "name": "writing-class-data", "mount": "/data" },
+  "env": ["ADMIN_PASSWORD"]
+}

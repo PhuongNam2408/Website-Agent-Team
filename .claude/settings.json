@@ -3,23 +3,23 @@
     "PreToolUse": [
       {
         "matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash|PowerShell",
-        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/giu-cong.mjs"], "timeout": 10 }]
+        "hooks": [{ "type": "command", "command": "node", "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard.mjs"], "timeout": 10 }]
       }
     ]
   },
   "permissions": {
     "allow": [
-      "Bash(node scripts/cham.mjs *)",
-      "Bash(node scripts/playbook.mjs danh-sach*)",
-      "Bash(node scripts/playbook.mjs xet *)",
-      "Bash(node scripts/playbook.mjs kiem-tra*)",
+      "Bash(node scripts/judge.mjs *)",
+      "Bash(node scripts/playbook.mjs list*)",
+      "Bash(node scripts/playbook.mjs review *)",
+      "Bash(node scripts/playbook.mjs verify*)",
       "Bash(npm test)",
       "Bash(npm run demo)"
     ],
     "ask": [
-      "Bash(node scripts/playbook.mjs duyet *)",
-      "Bash(node scripts/playbook.mjs quay-lai *)",
-      "Bash(node scripts/playbook.mjs tu-choi *)",
+      "Bash(node scripts/playbook.mjs approve *)",
+      "Bash(node scripts/playbook.mjs reject *)",
+      "Bash(node scripts/playbook.mjs rollback *)",
       "Bash(git push*)"
     ],
     "deny": ["Read(./.env)", "Read(./.env.*)"]

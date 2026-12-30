@@ -1,0 +1,19 @@
+{
+  "note": "Shared contract. Frontend and backend both follow this file. The names here are the only correct names.",
+  "form": {
+    "submit_to": "POST /api/signups",
+    "fields": [
+      { "name": "student_name", "label": "Student name", "required": true, "example": "Minh Anh Nguyen" },
+      { "name": "grade", "label": "Grade", "required": true, "options": ["9", "10", "11", "12"], "example": "9" },
+      { "name": "parent_phone", "label": "Parent's phone number", "required": true, "example": "0901 234 567", "bad_example": "12345" },
+      { "name": "session", "label": "Trial session", "required": true, "options": ["saturday-afternoon", "sunday-morning"], "example": "saturday-afternoon" }
+    ],
+    "success": { "status": 201, "body": { "ok": true } },
+    "invalid": { "status": 422, "body": { "ok": false, "errors": { "<field name>": "<message that says how to fix it>" } } }
+  },
+  "admin": {
+    "list": "GET /admin/signups.csv",
+    "protection": "HTTP Basic, password from the ADMIN_PASSWORD environment variable"
+  },
+  "health": "GET /health"
+}

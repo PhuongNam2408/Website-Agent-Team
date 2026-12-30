@@ -1,164 +1,160 @@
-// Cổng duyệt playbook. Agent được tự viết đề xuất, nhưng chỉ cổng này được đổi playbook đang dùng.
-//   danh-sach               xem các playbook và phiên bản
-//   xet <đề xuất>           chấm bài cũ và bài mới; tốt hơn thì nhận
-//   duyet <đề xuất>         người dùng đồng ý (bắt buộc với playbook của agent chấm)
-//   tu-choi <đề xuất>       bỏ đề xuất
-//   quay-lai <agent/file> [--ve <số>]
-//   kiem-tra                tìm playbook bị sửa mà không qua cổng
+// The playbook gate. Agents may write proposals, but only this gate changes an active playbook.
+//   list                    show playbooks and versions
+//   review <proposal>       judge the old and new work; accept only if the new one is better
+//   approve <proposal>      the user agrees (always required for the judge's playbooks)
+//   reject <proposal>       drop a proposal
+//   rollback <agent/file> [--to <version>]
+//   verify                  find playbooks changed without going through the gate
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { cham } from './cham.mjs';
+import { judge } from './judge.mjs';
 
-export const AGENT = ['dieu-phoi', 'thiet-ke', 'frontend', 'backend', 'kiem-thu', 'ha-tang', 'cham-diem'];
-const TOI_DA_DONG = 150;
-const BI_MAT = [
-  [/\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}/, 'token GitHub'],
-  [/\beyJ[A-Za-z0-9_-]{40,}/, 'token dạng eyJ… (Cloudflare tunnel, JWT)'],
-  [/\b\d+\|[A-Za-z0-9]{30,}/, 'token Coolify'],
-  [/\b[a-z]+:\/\/[^\s:/@]+:[^\s@<]{4,}@/, 'mật khẩu trong chuỗi kết nối'],
+const AGENTS = ['coordinator', 'designer', 'frontend', 'backend', 'tester', 'infra', 'judge'];
+const MAX_LINES = 150;
+const SECRETS = [
+  [/\bgh[pousr]_[A-Za-z0-9]{20,}|\bgithub_pat_[A-Za-z0-9_]{20,}/, 'a GitHub token'],
+  [/\beyJ[A-Za-z0-9_-]{40,}/, 'an eyJ... token (Cloudflare tunnel or JWT)'],
+  [/\b\d+\|[A-Za-z0-9]{30,}/, 'a Coolify token'],
+  [/\b[a-z]+:\/\/[^\s:/@]+:[^\s@<]{4,}@/, 'a password inside a connection string'],
 ];
 
-const chuan = (s) => s.replaceAll('\r\n', '\n');
-const bam = (s) => createHash('sha256').update(chuan(s)).digest('hex').slice(0, 16);
+const normalizeText = (s) => s.replaceAll('\r\n', '\n');
+const hash = (s) => createHash('sha256').update(normalizeText(s)).digest('hex').slice(0, 16);
 
-export function moCong(goc = process.cwd()) {
-  const P = join(goc, 'playbooks');
-  const fileSo = join(P, 'so-cai.json');
-  const doc = (f) => chuan(readFileSync(f, 'utf8'));
-  const so = () => (existsSync(fileSo) ? JSON.parse(doc(fileSo)) : {});
-  const ghiSo = (s) => {
-    writeFileSync(fileSo, JSON.stringify(Object.fromEntries(Object.entries(s).sort()), null, 2) + '\n');
-    lamMucLuc(s);
+export function openGate(root = process.cwd()) {
+  const P = join(root, 'playbooks');
+  const ledgerFile = join(P, 'ledger.json');
+  const read = (f) => normalizeText(readFileSync(f, 'utf8'));
+  const ledger = () => (existsSync(ledgerFile) ? JSON.parse(read(ledgerFile)) : {});
+  const saveLedger = (l) => {
+    writeFileSync(ledgerFile, JSON.stringify(Object.fromEntries(Object.entries(l).sort()), null, 2) + '\n');
+    writeIndexes(l);
   };
-  const cacFile = () => AGENT.flatMap((a) => {
+  const activeFiles = () => AGENTS.flatMap((a) => {
     const d = join(P, a);
-    return existsSync(d) ? readdirSync(d).filter((f) => /\.(md|json)$/.test(f) && f !== 'MUC-LUC.md').map((f) => `${a}/${f}`) : [];
+    return existsSync(d) ? readdirSync(d).filter((f) => /\.(md|json)$/.test(f) && f !== 'INDEX.md').map((f) => `${a}/${f}`) : [];
   });
-  const tomTat = (k) => {
-    const c = doc(join(P, k));
-    return k.endsWith('.json') ? JSON.parse(c).ten : (c.match(/^Dùng khi: (.+)$/m)?.[1] ?? '(thiếu dòng "Dùng khi:")');
+  const summary = (key) => {
+    const text = read(join(P, key));
+    return key.endsWith('.json') ? JSON.parse(text).name : (text.match(/^Use when: (.+)$/m)?.[1] ?? '(no "Use when:" line)');
   };
-  function lamMucLuc(s) {
-    for (const a of AGENT) {
-      const dong = Object.keys(s).filter((k) => k.startsWith(a + '/') && existsSync(join(P, k))).map((k) => `| [${k.split('/')[1]}](${k.split('/')[1]}) | ${tomTat(k)} | v${s[k].phien_ban} |`);
-      if (dong.length) writeFileSync(join(P, a, 'MUC-LUC.md'), `# Playbook của ${a}\n\nFile này do cổng duyệt tự sinh. Đọc cột giữa để chọn đúng playbook rồi mới mở file.\n\n| Playbook | Dùng khi | Phiên bản |\n| --- | --- | --- |\n${dong.join('\n')}\n`);
+  function writeIndexes(l) {
+    for (const a of AGENTS) {
+      const rows = Object.keys(l).filter((k) => k.startsWith(a + '/') && existsSync(join(P, k))).map((k) => `| [${k.split('/')[1]}](${k.split('/')[1]}) | ${summary(k)} | v${l[k].version} |`);
+      if (rows.length) writeFileSync(join(P, a, 'INDEX.md'), `# Playbooks: ${a}\n\nGenerated by the playbook gate. Pick a playbook from the middle column, then open the file.\n\n| Playbook | Use when | Version |\n| --- | --- | --- |\n${rows.join('\n')}\n`);
     }
   }
-  function luuBan(k, noiDung, phienBan) {
-    const d = join(P, '_lich-su', ...k.split('/'));
-    mkdirSync(d, { recursive: true });
-    writeFileSync(join(d, `v${phienBan}${k.endsWith('.json') ? '.json' : '.md'}`), noiDung);
-  }
-  function nhan(k, noiDung, them) {
-    const s = so();
-    const pb = (s[k]?.phien_ban ?? 0) + 1;
-    mkdirSync(dirname(join(P, k)), { recursive: true });
-    writeFileSync(join(P, k), noiDung);
-    luuBan(k, noiDung, pb);
-    s[k] = { phien_ban: pb, bam: bam(noiDung), luc: new Date().toISOString(), ...them };
-    ghiSo(s);
-    return pb;
+  const historyFile = (key, version) => join(P, '_history', ...key.split('/'), `v${version}${key.endsWith('.json') ? '.json' : '.md'}`);
+  function accept(key, content, details) {
+    const l = ledger();
+    const version = (l[key]?.version ?? 0) + 1;
+    mkdirSync(dirname(join(P, key)), { recursive: true });
+    writeFileSync(join(P, key), content);
+    mkdirSync(dirname(historyFile(key, version)), { recursive: true });
+    writeFileSync(historyFile(key, version), content);
+    l[key] = { version, hash: hash(content), at: new Date().toISOString(), ...details };
+    saveLedger(l);
+    return version;
   }
 
-  function docDeXuat(file) {
-    const f = resolve(goc, file);
-    const trong = relative(join(P, '_de-xuat'), f).split(sep);
-    if (trong[0] === '..' || trong.length !== 2 || !AGENT.includes(trong[0])) throw new Error('Đề xuất phải nằm trong playbooks/_de-xuat/<tên agent>/.');
-    const m = doc(f).match(/^---\n([\s\S]*?)\n---\n+([\s\S]*)$/);
-    if (!m) throw new Error('Đề xuất thiếu phần đầu nằm giữa hai dòng ---.');
-    const dau = Object.fromEntries(m[1].split('\n').filter(Boolean).map((d) => { const i = d.indexOf(':'); return [d.slice(0, i).trim(), d.slice(i + 1).trim()]; }));
-    return { f, tuAgent: trong[0], dau, than: m[2] };
+  function readProposal(file) {
+    const f = resolve(root, file);
+    const inside = relative(join(P, '_proposals'), f).split(sep);
+    if (inside[0] === '..' || inside.length !== 2 || !AGENTS.includes(inside[0])) throw new Error('A proposal must be in playbooks/_proposals/<agent>/.');
+    const m = read(f).match(/^---\n([\s\S]*?)\n---\n+([\s\S]*)$/);
+    if (!m) throw new Error('The proposal has no header between two --- lines.');
+    const header = Object.fromEntries(m[1].split('\n').filter(Boolean).map((line) => { const i = line.indexOf(':'); return [line.slice(0, i).trim(), line.slice(i + 1).trim()]; }));
+    return { file: f, from: inside[0], header, body: m[2] };
   }
 
-  // Những lỗi mà cả người dùng cũng không nên bỏ qua.
-  function soatHinhThuc({ dau, than, tuAgent }) {
-    const loi = [];
-    const [a, ten] = (dau.dich ?? '').split('/');
-    if (!AGENT.includes(a) || !/^[a-z0-9-]+\.(md|json)$/.test(ten ?? '')) loi.push('Trường "dich" phải có dạng <agent>/<ten-file>.md hoặc .json.');
-    else if (a !== tuAgent) loi.push(`Agent ${tuAgent} không được sửa playbook của ${a}.`);
-    if (!dau.ly_do) loi.push('Thiếu "ly_do".');
-    if (than.split('\n').length > TOI_DA_DONG) loi.push(`Dài quá ${TOI_DA_DONG} dòng. Tách bớt hoặc gộp ý trùng.`);
-    for (const [re, ten_] of BI_MAT) if (re.test(than)) loi.push(`Có vẻ chứa bí mật: ${ten_}.`);
-    if (ten?.endsWith('.json')) { try { JSON.parse(than); } catch { loi.push('Nội dung không phải JSON hợp lệ.'); } }
-    else if (ten && !/^Dùng khi: .+$/m.test(than)) loi.push('Thiếu dòng "Dùng khi: …" để agent biết lúc nào mở playbook này.');
-    return loi;
+  // Problems that not even the user should wave through.
+  function formProblems({ header, body, from }) {
+    const problems = [];
+    const [agent, name] = (header.target ?? '').split('/');
+    if (!AGENTS.includes(agent) || !/^[a-z0-9-]+\.(md|json)$/.test(name ?? '')) problems.push('"target" must look like <agent>/<file-name>.md or .json.');
+    else if (agent !== from) problems.push(`${from} may not change a playbook that belongs to ${agent}.`);
+    if (!header.reason) problems.push('"reason" is missing.');
+    if (body.split('\n').length > MAX_LINES) problems.push(`Longer than ${MAX_LINES} lines. Trim it or merge overlapping points.`);
+    for (const [re, what] of SECRETS) if (re.test(body)) problems.push(`Looks like it contains a secret: ${what}.`);
+    if (name?.endsWith('.json')) { try { JSON.parse(body); } catch { problems.push('The content is not valid JSON.'); } }
+    else if (name && !/^Use when: .+$/m.test(body)) problems.push('Missing the "Use when: ..." line that tells the agent when to open it.');
+    return problems;
   }
 
   return {
-    async xet(file, in_ = () => {}) {
-      const d = docDeXuat(file);
-      const loi = soatHinhThuc(d);
-      if (loi.length) return { ket_luan: 'LOAI', ly_do: loi };
-      if (d.tuAgent === 'cham-diem') return { ket_luan: 'CHO_NGUOI_DUNG', ly_do: ['Đây là playbook của agent chấm. Chỉ người dùng được duyệt, để nó không tự hạ chuẩn.'] };
-      const { thang, bai_cu, bai_moi } = d.dau;
-      const daCo = existsSync(join(P, d.dau.dich));
-      if (!thang || !bai_moi) return { ket_luan: 'CHO_NGUOI_DUNG', ly_do: ['Loại bài này chưa có phép chấm bằng máy (thiếu "thang" hoặc "bai_moi"), nên cần người dùng xem.'] };
-      if (daCo && !bai_cu) return { ket_luan: 'LOAI', ly_do: ['Sửa playbook đã có thì phải kèm "bai_cu" để so sánh.'] };
-      const fThang = join(P, 'cham-diem', basename(thang));
-      if (!existsSync(fThang)) return { ket_luan: 'LOAI', ly_do: [`Không có thang điểm ${thang}.`] };
+    async review(file, log = () => {}) {
+      const p = readProposal(file);
+      const problems = formProblems(p);
+      if (problems.length) return { verdict: 'REJECTED', reasons: problems };
+      if (p.from === 'judge') return { verdict: 'NEEDS_USER', reasons: ['This playbook belongs to the judge. Only the user can approve it, so the judge cannot lower its own bar.'] };
+      const { rubric, old_work, new_work } = p.header;
+      const exists = existsSync(join(P, p.header.target));
+      if (!rubric || !new_work) return { verdict: 'NEEDS_USER', reasons: ['This kind of work cannot be judged by machine yet ("rubric" or "new_work" is missing), so the user has to look at it.'] };
+      if (exists && !old_work) return { verdict: 'REJECTED', reasons: ['Changing an existing playbook needs "old_work" to compare against.'] };
+      const rubricFile = join(P, 'judge', basename(rubric));
+      if (!existsSync(rubricFile)) return { verdict: 'REJECTED', reasons: [`There is no rubric called ${rubric}.`] };
 
-      // Cổng tự chấm lại cả hai bài. Điểm mà agent tự khai không được tính.
-      const tam = mkdtempSync(join(tmpdir(), 'xet-'));
+      // The gate judges both pieces of work itself. Scores claimed by the agent do not count.
+      const tmp = mkdtempSync(join(tmpdir(), 'review-'));
       try {
-        const chamBai = async (b, ten) => { const k = await cham({ web: join(resolve(goc, b), 'web'), thang: fThang, ra: join(tam, ten) }); in_(`${ten === 'cu' ? 'Bài làm theo bản cũ ' : 'Bài làm theo bản mới'}: ${k.ket_luan} ${k.diem}/10`); return k; };
-        const cu = daCo ? await chamBai(bai_cu, 'cu') : null;
-        const moi = await chamBai(bai_moi, 'moi');
-        const diem = { diem_cu: cu?.diem ?? null, diem_moi: moi.diem };
-        if ([cu, moi].some((k) => k?.ket_luan === 'BLOCKED')) return { ket_luan: 'BLOCKED', ly_do: ['Không chấm được, thường vì thiếu trình duyệt.'], ...diem };
-        if (moi.ket_luan !== 'PASS') return { ket_luan: 'LOAI', ly_do: ['Bài làm theo bản mới không đạt thang điểm.'], ...diem };
-        if (cu && moi.diem <= cu.diem) return { ket_luan: 'LOAI', ly_do: [`Bản mới (${moi.diem}) không hơn bản cũ (${cu.diem}).`], ...diem };
-        const phien_ban = nhan(d.dau.dich, d.than, { ly_do: d.dau.ly_do, nguoi_duyet: 'cham-diem', ...diem });
-        rmSync(d.f);
-        return { ket_luan: 'NHAN', phien_ban, ly_do: [d.dau.ly_do], ...diem };
-      } finally { rmSync(tam, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
+        const run = async (dir, name) => { const k = await judge({ web: join(resolve(root, dir), 'web'), rubric: rubricFile, out: join(tmp, name) }); log(`Work done with the ${name} playbook: ${k.verdict} ${k.score}/10`); return k; };
+        const before = exists ? await run(old_work, 'old') : null;
+        const after = await run(new_work, 'new');
+        const scores = { old_score: before?.score ?? null, new_score: after.score };
+        if ([before, after].some((k) => k?.verdict === 'BLOCKED')) return { verdict: 'BLOCKED', reasons: ['Could not judge the work, usually because no browser was found.'], ...scores };
+        if (after.verdict !== 'PASS') return { verdict: 'REJECTED', reasons: ['Work done with the new playbook does not pass the rubric.'], ...scores };
+        if (before && after.score <= before.score) return { verdict: 'REJECTED', reasons: [`The new version (${after.score}) is not better than the old one (${before.score}).`], ...scores };
+        const version = accept(p.header.target, p.body, { reason: p.header.reason, approved_by: 'gate', ...scores });
+        rmSync(p.file);
+        return { verdict: 'ACCEPTED', version, reasons: [p.header.reason], ...scores };
+      } finally { rmSync(tmp, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); }
     },
-    duyet(file) {
-      const d = docDeXuat(file);
-      const loi = soatHinhThuc(d);
-      if (loi.length) return { ket_luan: 'LOAI', ly_do: loi };
-      const phien_ban = nhan(d.dau.dich, d.than, { ly_do: d.dau.ly_do, nguoi_duyet: 'nguoi-dung' });
-      rmSync(d.f);
-      return { ket_luan: 'NHAN', phien_ban, ly_do: [d.dau.ly_do] };
+    approve(file) {
+      const p = readProposal(file);
+      const problems = formProblems(p);
+      if (problems.length) return { verdict: 'REJECTED', reasons: problems };
+      const version = accept(p.header.target, p.body, { reason: p.header.reason, approved_by: 'user' });
+      rmSync(p.file);
+      return { verdict: 'ACCEPTED', version, reasons: [p.header.reason] };
     },
-    tuChoi(file) { rmSync(docDeXuat(file).f); return { ket_luan: 'BO', ly_do: ['Đã bỏ đề xuất.'] }; },
-    quayLai(k, ve) {
-      const s = so();
-      if (!s[k]) throw new Error(`Không có playbook ${k}.`);
-      const dich = ve ?? s[k].phien_ban - 1;
-      const f = join(P, '_lich-su', ...k.split('/'), `v${dich}${k.endsWith('.json') ? '.json' : '.md'}`);
-      if (dich < 1 || !existsSync(f)) throw new Error(`Không có bản v${dich} của ${k} để quay lại.`);
-      return { ve: dich, phien_ban: nhan(k, doc(f), { ly_do: `Quay lại v${dich}`, nguoi_duyet: 'nguoi-dung' }) };
+    reject(file) { rmSync(readProposal(file).file); return { verdict: 'DROPPED', reasons: ['The proposal was removed.'] }; },
+    rollback(key, to) {
+      const l = ledger();
+      if (!l[key]) throw new Error(`There is no playbook called ${key}.`);
+      const target = to ?? l[key].version - 1;
+      if (!(target >= 1) || !existsSync(historyFile(key, target))) throw new Error(`${key} has no version ${target} to go back to.`);
+      return { to: target, version: accept(key, read(historyFile(key, target)), { reason: `Rolled back to v${target}`, approved_by: 'user' }) };
     },
-    kiemTra() {
-      const s = so(), co = cacFile();
+    verify() {
+      const l = ledger(), files = activeFiles();
       return [
-        ...co.filter((k) => !s[k]).map((k) => `${k}: có file nhưng chưa từng qua cổng duyệt`),
-        ...co.filter((k) => s[k] && bam(doc(join(P, k))) !== s[k].bam).map((k) => `${k}: nội dung khác bản đã duyệt (v${s[k].phien_ban})`),
-        ...Object.keys(s).filter((k) => !co.includes(k)).map((k) => `${k}: có trong sổ nhưng file đã mất`),
+        ...files.filter((k) => !l[k]).map((k) => `${k}: exists but never went through the gate`),
+        ...files.filter((k) => l[k] && hash(read(join(P, k))) !== l[k].hash).map((k) => `${k}: differs from the approved version (v${l[k].version})`),
+        ...Object.keys(l).filter((k) => !files.includes(k)).map((k) => `${k}: is in the ledger but the file is gone`),
       ];
     },
-    danhSach: () => Object.entries(so()).map(([k, v]) => ({ k, ...v, tom_tat: tomTat(k) })),
-    // Chỉ dùng một lần khi dựng đội, để ghi bộ playbook viết tay ban đầu vào sổ.
-    ghiNhanBanDau() { for (const k of cacFile()) if (!so()[k]) nhan(k, doc(join(P, k)), { ly_do: 'Bản khởi đầu', nguoi_duyet: 'nguoi-dung' }); },
+    list: () => Object.entries(ledger()).map(([key, v]) => ({ key, ...v, summary: summary(key) })),
+    // Used once when setting up the team, to record the hand-written starter playbooks.
+    registerInitial() { for (const k of activeFiles()) if (!ledger()[k]) accept(k, read(join(P, k)), { reason: 'Starter version', approved_by: 'user' }); },
   };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  const { positionals: [lenh, doi], values } = parseArgs({ allowPositionals: true, options: { ve: { type: 'string' } } });
-  const cong = moCong();
-  const bao = (r) => { console.log(`${r.ket_luan}${r.phien_ban ? ` (v${r.phien_ban})` : ''}`); for (const l of r.ly_do) console.log('  ' + l); process.exitCode = ['NHAN', 'BO'].includes(r.ket_luan) ? 0 : 1; };
+  const { positionals: [command, target], values } = parseArgs({ allowPositionals: true, options: { to: { type: 'string' } } });
+  const gate = openGate();
+  const report = (r) => { console.log(`${r.verdict}${r.version ? ` (v${r.version})` : ''}`); for (const x of r.reasons) console.log('  ' + x); process.exitCode = ['ACCEPTED', 'DROPPED'].includes(r.verdict) ? 0 : 1; };
   try {
-    if (lenh === 'danh-sach') for (const x of cong.danhSach()) console.log(`${x.k.padEnd(40)} v${x.phien_ban}  ${x.tom_tat}`);
-    else if (lenh === 'xet' && doi) bao(await cong.xet(doi, console.log));
-    else if (lenh === 'duyet' && doi) bao(cong.duyet(doi));
-    else if (lenh === 'tu-choi' && doi) bao(cong.tuChoi(doi));
-    else if (lenh === 'quay-lai' && doi) { const r = cong.quayLai(doi, values.ve ? Number(values.ve) : undefined); console.log(`Đã quay về nội dung v${r.ve}, ghi thành v${r.phien_ban}.`); }
-    else if (lenh === 'kiem-tra') { const l = cong.kiemTra(); console.log(l.length ? 'Có playbook lạ:\n  ' + l.join('\n  ') : 'Mọi playbook đều khớp với sổ.'); process.exitCode = l.length ? 1 : 0; }
-    else if (lenh === 'ghi-nhan-ban-dau') { cong.ghiNhanBanDau(); console.log('Đã ghi bộ playbook ban đầu vào sổ.'); }
-    else { console.error('Dùng: node scripts/playbook.mjs danh-sach | xet <đề xuất> | duyet <đề xuất> | tu-choi <đề xuất> | quay-lai <agent/file> [--ve n] | kiem-tra'); process.exitCode = 64; }
-  } catch (e) { console.error('Lỗi: ' + e.message); process.exitCode = 1; }
+    if (command === 'list') for (const x of gate.list()) console.log(`${x.key.padEnd(34)} v${x.version}  ${x.summary}`);
+    else if (command === 'review' && target) report(await gate.review(target, console.log));
+    else if (command === 'approve' && target) report(gate.approve(target));
+    else if (command === 'reject' && target) report(gate.reject(target));
+    else if (command === 'rollback' && target) { const r = gate.rollback(target, values.to ? Number(values.to) : undefined); console.log(`Restored the content of v${r.to}, saved as v${r.version}.`); }
+    else if (command === 'verify') { const l = gate.verify(); console.log(l.length ? 'Unexpected playbook changes:\n  ' + l.join('\n  ') : 'Every playbook matches the ledger.'); process.exitCode = l.length ? 1 : 0; }
+    else if (command === 'register-initial') { gate.registerInitial(); console.log('Starter playbooks recorded in the ledger.'); }
+    else { console.error('Usage: node scripts/playbook.mjs list | review <proposal> | approve <proposal> | reject <proposal> | rollback <agent/file> [--to n] | verify'); process.exitCode = 64; }
+  } catch (e) { console.error('Error: ' + e.message); process.exitCode = 1; }
 }

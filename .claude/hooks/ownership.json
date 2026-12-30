@@ -1,0 +1,10 @@
+{
+  "note": "Each agent may only write to its own part. Changing this file changes the rules for the whole team.",
+  "coordinator": ["projects/*/brief.md", "projects/*/contract.json", "projects/*/progress.md"],
+  "designer": ["projects/*/design/**"],
+  "frontend": ["projects/*/web/public/**"],
+  "backend": ["projects/*/web/*", "projects/*/web/api/**"],
+  "tester": ["projects/*/tests/**"],
+  "infra": ["projects/*/deploy.json", "projects/*/web/Dockerfile", "projects/*/web/.dockerignore"],
+  "judge": ["projects/*/judging/**"]
+}
