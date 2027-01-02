@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { after, test } from 'node:test';
 import { planDeploy } from '../scripts/deploy.mjs';
 import { judge } from '../scripts/judge.mjs';
+import { resolveExample } from '../scripts/lib/web-checks.mjs';
 import { breakSite } from '../scripts/lib/break-site.mjs';
 import { openGate } from '../scripts/playbook.mjs';
 
@@ -28,6 +29,10 @@ const target = 'frontend/signup-form.md';
 const active = () => readFileSync(join(tmp, 'playbooks', target), 'utf8');
 const proposal = (old_work, new_work) => propose('frontend', { target, reason: 'x', rubric: 'site-with-form.json', old_work, new_work }, BODY);
 
+test('date examples are relative to today and roll over months', () => {
+  assert.equal(resolveExample('today+2', new Date(2026, 11, 30)), '2027-01-01');
+  assert.equal(resolveExample('0901 234 567'), '0901 234 567');
+});
 test('a good website gets PASS, with screenshots', async () => {
   const k = await judge({ web: join(tmp, GOOD, 'web'), rubric: RUBRIC, out: join(tmp, 'out/good') });
   assert.equal(k.verdict, 'PASS', JSON.stringify(k.criteria.filter((x) => x.status !== 'PASS')));

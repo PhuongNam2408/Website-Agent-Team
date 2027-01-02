@@ -1,0 +1,153 @@
+/* Phudu and Be Vietnam Pro: SIL Open Font License 1.1, see fonts/...-OFL.txt */
+@font-face { font-family: "Phudu"; font-weight: 300 900; font-display: swap; src: url("fonts/phudu-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url("fonts/be-vietnam-pro-400-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url("fonts/be-vietnam-pro-600-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url("fonts/be-vietnam-pro-700-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Phudu"; font-weight: 300 900; font-display: swap; src: url("fonts/phudu-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-display: swap; src: url("fonts/be-vietnam-pro-400-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-display: swap; src: url("fonts/be-vietnam-pro-600-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-display: swap; src: url("fonts/be-vietnam-pro-700-vietnamese.woff2") format("woff2"); unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB; }
+
+:root {
+  --yard: #DDE86B;
+  --leaf: #17402D;
+  --fruit: #FFC21F;
+  --blossom: #A01F66;
+  --room: #FBFDF6;
+  --line: #B9C7B4;
+  --gutter: clamp(16px, 5vw, 64px);
+  --wide: 1120px;
+  --display: "Phudu", "Arial Narrow", sans-serif;
+  --body: "Be Vietnam Pro", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+/* Smooth scrolling is for the menu links. In the form, a scroll still running would push the sample-site line off screen after a booking. */
+html:has(.panel :focus) { scroll-behavior: auto; }
+body { margin: 0; background: var(--room); color: var(--leaf); font: 400 17px/1.6 var(--body); }
+h1, h2, h3, p, dl, dd, ul { margin: 0; padding: 0; }
+h1, h2, h3, .brand { font-family: var(--display); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+h2 { font-size: clamp(38px, 5vw, 60px); }
+a { color: inherit; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid var(--blossom); outline-offset: 3px; }
+.wrap { width: 100%; max-width: calc(var(--wide) + 2 * var(--gutter)); margin-inline: auto; padding-inline: var(--gutter); }
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 12px 30px; border: 0; background: var(--leaf); color: #fff; font: 700 18px/1.2 var(--body); text-decoration: none; cursor: pointer; }
+.button:hover { background: #0C2B1D; }
+
+/* Sample-site notice: required at the top and right above the form */
+.sample { background: var(--fruit); font-size: 16px; line-height: 1.45; font-weight: 600; }
+.sample-top .wrap { padding-block: 9px; }
+.panel .sample { margin-bottom: 22px; padding: 11px 14px; scroll-margin-top: 16px; }
+
+/* 1. Yard */
+.yard { position: relative; background: var(--yard); overflow-x: clip; }
+.top { position: relative; z-index: 3; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 14px; }
+.brand { font-size: 30px; text-decoration: none; }
+.top nav { display: flex; gap: 28px; font-weight: 600; }
+.top nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.top nav a:hover { text-decoration: underline; }
+.top nav a:not(:last-child) { display: none; }
+.hello { position: relative; z-index: 3; padding-top: 18px; }
+h1 { font-size: clamp(50px, 15.5vw, 64px); font-weight: 900; line-height: 1.14; }
+.hello p { margin-top: 18px; }
+.hello .button { margin-top: 24px; }
+.hello .open { margin-top: 14px; font-weight: 600; }
+.tree { position: relative; z-index: 2; display: block; width: 400px; height: 400px; margin: 4px -110px -84px auto; overflow: visible; pointer-events: none; }
+
+/* 2. Veranda */
+.veranda { position: relative; z-index: 1; background: var(--leaf); color: #fff; border-top: 10px solid var(--fruit); padding-block: 92px 44px; }
+.tables { display: grid; grid-template-columns: repeat(6, 1fr); justify-items: center; }
+.tables svg { width: min(84%, 124px); height: auto; display: block; }
+.veranda p { margin-top: 26px; font-size: 18px; text-wrap: pretty; }
+
+/* 3. Drinks, hours and address */
+.room { padding-block: 72px 80px; }
+.room .wrap { display: grid; gap: 72px; }
+.group { margin-top: 30px; }
+.group h3 { display: flex; align-items: center; gap: 10px; font-size: 24px; padding-bottom: 8px; border-bottom: 3px solid var(--leaf); }
+.group h3 svg { width: 28px; height: 28px; }
+.group ul { list-style: none; }
+.group li { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-block: 13px; border-bottom: 1px solid var(--line); font-size: 19px; }
+.group b { font: 700 24px/1 var(--display); white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* Phudu has only capital shapes, so the currency sign uses the body typeface */
+.group b span { font: 700 .84em/1 var(--body); }
+.facts { margin-top: 30px; border-top: 3px solid var(--leaf); }
+.facts div { padding-block: 15px; border-bottom: 1px solid var(--line); }
+.facts dt { font-size: 16px; }
+.facts dd { font: 700 27px/1.2 var(--display); }
+.facts dd small { display: block; margin-top: 3px; font: 400 16px/1.5 var(--body); }
+
+/* 4. Booking */
+.booking { background: var(--leaf); color: #fff; padding-block: 72px 80px; }
+.booking .wrap { display: grid; gap: 32px; }
+.booking .steps { list-style: none; margin-top: 18px; }
+.booking .steps li { padding-block: 10px; max-width: 26em; }
+.panel { container-type: inline-size; background: var(--room); color: var(--leaf); padding: 24px 16px 28px; min-width: 0; }
+form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+.field { grid-column: 1 / -1; min-width: 0; }
+.half { grid-column: span 1; }
+label { display: block; margin-bottom: 6px; font-weight: 600; }
+label span { font-weight: 400; }
+input, select, textarea { display: block; width: 100%; min-width: 0; min-height: 52px; margin: 0; padding: 11px 12px; border: 1.5px solid #5E7766; border-radius: 0; background: #fff; color: var(--leaf); font: 400 17px/1.5 var(--body); }
+select { appearance: none; padding-right: 34px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2317402D' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center / 12px; }
+textarea { min-height: 92px; resize: vertical; }
+[aria-invalid="true"] { border: 2px solid var(--blossom); }
+.error { color: var(--blossom); font-size: 16px; line-height: 1.45; font-weight: 600; }
+.error:not(:empty) { margin-top: 6px; }
+form .button { width: 100%; }
+.booked h3 { font-size: 36px; }
+.booked p { margin-top: 14px; }
+/* A long name without spaces must wrap instead of widening the page */
+#summary { overflow-wrap: anywhere; }
+.booked .button { margin-top: 24px; }
+.keep { white-space: nowrap; }
+[aria-disabled="true"] { opacity: .75; cursor: progress; }
+[hidden] { display: none !important; }
+.drawings { position: absolute; }
+
+footer { background: var(--yard); padding-block: 32px; }
+footer .wrap { display: grid; gap: 6px; }
+
+/* Phone numbers: at least 44 px high to tap. Inside text the padding adds height without moving any line. */
+a[href^="tel:"] { padding-block: 12px; white-space: nowrap; }
+footer a[href^="tel:"] { display: inline-flex; align-items: center; justify-self: start; min-height: 44px; padding-block: 0; }
+
+.booking :focus-visible { outline-color: var(--fruit); }
+.panel :focus-visible { outline-color: var(--blossom); }
+
+@media (min-width: 600px) {
+  .panel { padding: 32px; }
+  form { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 18px; }
+  .field { grid-column: span 3; }
+  /* A chosen date needs about 170 px including its icon. Date, time and guests share a row only when the panel has room for that,
+     which depends on the panel and not on the screen. Otherwise the date gets its own row, as on a phone. */
+  .third:not(.half) { grid-column: 1 / -1; }
+  @container (min-width: 560px) { .field.third { grid-column: span 2; } }
+  .full { grid-column: 1 / -1; }
+  form .button { width: auto; justify-self: start; }
+  .top nav a:not(:last-child) { display: inline-flex; }
+  /* One dividing line: text always ends before --split, the tree always starts after it */
+  .yard { --split: 56vw; --tree: clamp(460px, 62vw, 620px); min-height: calc(var(--tree) + 24px); padding-bottom: 44px; }
+  .hello > * { max-width: min(520px, calc(var(--split) - var(--gutter) - 8px)); }
+  h1 { font-size: clamp(54px, 7.4vw, 96px); }
+  .tree { position: absolute; margin: 0; width: var(--tree); height: var(--tree); left: calc(var(--split) + 32px); top: 84px; }
+}
+@media (min-width: 900px) {
+  body { font-size: 18px; }
+  .brand { font-size: 36px; }
+  .yard { --split: 50vw; }
+  .hello { padding-top: 44px; }
+  .veranda { padding-block: 104px 56px; }
+  .veranda p { font-size: 21px; max-width: none; }
+  .room { padding-block: 104px 112px; }
+  .room .wrap { grid-template-columns: 7fr 5fr; gap: 88px; }
+  .booking { padding-block: 96px; }
+  .booking .wrap { grid-template-columns: 4fr 7fr; grid-template-rows: auto 1fr; gap: 32px 72px; }
+  .panel { grid-area: 1 / 2 / span 2; }
+  footer .wrap { grid-template-columns: 1fr auto auto; gap: 48px; align-items: center; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sway { animation: sway 9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+  @keyframes sway { from { transform: rotate(-1.2deg); } to { transform: rotate(1.6deg); } }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

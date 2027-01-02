@@ -1,0 +1,152 @@
+{
+  "note": "Shared contract. Frontend and backend both follow this file. The names here are the only correct names. Labels and messages shown to visitors are Vietnamese.",
+  "form": {
+    "submit_to": "POST /api/bookings",
+    "fields": [
+      {
+        "name": "customer_name",
+        "label": "Tên của bạn",
+        "required": true,
+        "rule": "2 to 80 characters",
+        "example": "Lê Thu Hà"
+      },
+      {
+        "name": "phone",
+        "label": "Số điện thoại",
+        "required": true,
+        "rule": "10 digits starting with 0, after removing spaces, dots and hyphens",
+        "example": "0901 234 567",
+        "bad_example": "12345"
+      },
+      {
+        "name": "date",
+        "label": "Ngày đến",
+        "required": true,
+        "type": "date",
+        "rule": "YYYY-MM-DD, a real date, from today to 30 days ahead, in Asia/Ho_Chi_Minh time",
+        "example": "today+2"
+      },
+      {
+        "name": "time",
+        "label": "Giờ đến",
+        "required": true,
+        "rule": "one of the options; for today, it must still be in the future",
+        "options": [
+          "07:00",
+          "08:00",
+          "09:00",
+          "10:00",
+          "11:00",
+          "12:00",
+          "13:00",
+          "14:00",
+          "15:00",
+          "16:00",
+          "17:00",
+          "18:00",
+          "19:00",
+          "20:00",
+          "21:00"
+        ],
+        "example": "15:00"
+      },
+      {
+        "name": "guests",
+        "label": "Số khách",
+        "required": true,
+        "options": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8"
+        ],
+        "example": "4"
+      },
+      {
+        "name": "note",
+        "label": "Ghi chú",
+        "required": false,
+        "rule": "at most 300 characters",
+        "example": "Cho mình bàn ngoài hiên"
+      }
+    ],
+    "request": "JSON body, every value is a string",
+    "success": {
+      "status": 201,
+      "body": {
+        "ok": true
+      }
+    },
+    "invalid": {
+      "status": 422,
+      "body": {
+        "ok": false,
+        "errors": {
+          "<field name>": "<Vietnamese message that says how to fix it>"
+        }
+      }
+    },
+    "unreadable_or_over_4_KB": {
+      "status": 400,
+      "body": {
+        "ok": false,
+        "errors": {
+          "_general": "<Vietnamese message>"
+        }
+      }
+    },
+    "too_many": {
+      "status": 429,
+      "when": "more than 20 saved bookings per hour from one address; all IPv6 addresses in one /64 network count as one",
+      "body": {
+        "ok": false,
+        "errors": {
+          "_general": "<Vietnamese message>"
+        }
+      }
+    },
+    "server_error": {
+      "status": 500,
+      "body": {
+        "ok": false,
+        "errors": {
+          "_general": "<Vietnamese message>"
+        }
+      }
+    }
+  },
+  "page": {
+    "success_element": "data-result=\"success\", hidden until the booking is saved",
+    "error_element": "class=\"error\", one per field, id=\"error-<field name>\", plus id=\"error-general\" for errors._general and network problems"
+  },
+  "admin": {
+    "list": "GET /admin/bookings.csv",
+    "protection": "HTTP Basic, password from the ADMIN_PASSWORD environment variable; locked when the variable is missing",
+    "locked": {
+      "status": 401
+    },
+    "columns": [
+      "Nhận lúc",
+      "Tên khách",
+      "Số điện thoại",
+      "Ngày đến",
+      "Giờ đến",
+      "Số khách",
+      "Ghi chú"
+    ]
+  },
+  "health": "GET /health",
+  "runtime": {
+    "entry": "web/server.mjs, plain Node 22, no npm packages",
+    "static_files": "web/public/ served at /, index.html at /",
+    "env": {
+      "PORT": "default 3000",
+      "DATA_DIR": "default web/data",
+      "ADMIN_PASSWORD": "no default"
+    }
+  }
+}

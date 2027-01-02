@@ -10,6 +10,6 @@
     "web": "node projects/writing-class/web/server.mjs",
     "judge": "node scripts/judge.mjs --web projects/writing-class/web --rubric playbooks/judge/site-with-form.json --out projects/writing-class/judging",
     "playbook": "node scripts/playbook.mjs",
-    "test": "node --test tests/*.test.mjs projects/writing-class/tests/*.test.mjs"
+    "test": "node --test \"tests/*.test.mjs\" \"projects/*/tests/*.test.mjs\""
   }
 }

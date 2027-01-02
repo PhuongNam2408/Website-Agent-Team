@@ -1,0 +1,7 @@
+{
+  "name": "coffee-shop",
+  "subdomain": { "staging": "quan-hien-staging", "production": "quan-hien" },
+  "port": 3000,
+  "volume": { "name": "coffee-shop-data", "mount": "/data" },
+  "env": ["ADMIN_PASSWORD"]
+}

@@ -1,0 +1,86 @@
+{
+  "verdict": "PASS",
+  "score": 10,
+  "pass_score": 9,
+  "rubric": "Website with a form that saves data",
+  "rubric_hash": "08f502f313c4",
+  "web_hash": "b9c2e44d505d059e",
+  "at": "2027-01-02T11:23:13.741Z",
+  "criteria": [
+    {
+      "id": "home-returns-200",
+      "name": "The home page opens",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "The home page returned 200."
+    },
+    {
+      "id": "no-console-errors",
+      "name": "No JavaScript errors",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "No errors."
+    },
+    {
+      "id": "matches-contract",
+      "name": "Form field names match the contract",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "All 6 field names match."
+    },
+    {
+      "id": "submit-form",
+      "name": "Fill in the form, submit it, and find it in the list",
+      "points": 3,
+      "required": true,
+      "status": "PASS",
+      "reason": "The page confirmed it and the list contains the row just sent.",
+      "image": "form-result.png"
+    },
+    {
+      "id": "rejects-bad-input",
+      "name": "Bad input is rejected with an error message",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "Rejected, with an error message.",
+      "image": "form-bad-input.png"
+    },
+    {
+      "id": "keeps-data",
+      "name": "Data survives a restart",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "The row is still there after a server restart."
+    },
+    {
+      "id": "admin-is-locked",
+      "name": "The submission list needs a password",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "Without a password the list returns 401."
+    },
+    {
+      "id": "fits-phone",
+      "name": "No sideways scrolling on a 360 px screen",
+      "points": 1,
+      "required": true,
+      "status": "PASS",
+      "reason": "Fits 360 px.",
+      "image": "phone.png"
+    },
+    {
+      "id": "fields-are-readable",
+      "name": "Every field has a label and text of at least 16 px",
+      "points": 1,
+      "required": false,
+      "status": "PASS",
+      "reason": "Every field has a label and text of at least 16 px."
+    }
+  ]
+}

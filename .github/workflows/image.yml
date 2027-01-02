@@ -1,0 +1,38 @@
+# Builds the ARM64 image of one website and pushes it to GitHub's registry.
+# Refuses code that was not judged, and tags the image with the fingerprint of the judged code.
+name: image
+on:
+  workflow_dispatch:
+    inputs:
+      project:
+        description: Directory name in projects/
+        required: true
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
+    env:
+      PROJECT: ${{ inputs.project }}
+      REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/deploy.mjs --project "$PROJECT" --env production
+      - name: Build, try it, push
+        run: |
+          set -euo pipefail
+          owner=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          tag=$(node -e "import('./scripts/lib/hash-dir.mjs').then(m => console.log(m.hashDir('projects/' + process.env.PROJECT + '/web')))")
+          image="ghcr.io/$owner/$PROJECT:$tag"
+          docker build -t "$image" --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "projects/$PROJECT/web"
+          docker run -d --name try -p 3000:3000 "$image"
+          for i in $(seq 20); do curl -fsS http://localhost:3000/health && break; sleep 1; done
+          curl -fsS http://localhost:3000/health
+          echo "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
+          echo "Pushed $image" >> "$GITHUB_STEP_SUMMARY"

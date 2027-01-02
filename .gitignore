@@ -1,9 +1,14 @@
 node_modules/
 .env
 .env.*
+!.env.example
 data/
 demo-output/
+deploy-output/
 config.json
 .claude/settings.local.json
 .claude/agent-memory-local/
 .DS_Store
+# Extra judging screenshots stay local; the scorecards and the main screenshots are kept.
+projects/*/judging/extra/
+projects/*/judging/design*/*.png

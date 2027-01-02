@@ -12,9 +12,20 @@ async function adminList(c, withPassword = true) {
   return { status: r.status, text: await r.text() };
 }
 
-async function fill(page, field, value) {
-  if (!field.options) return page.type(byName(field.name), value);
-  return page.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(byName(field.name))});if(!e)throw new Error('Field not found: ${field.name}');e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('change',{bubbles:true}));if(e.value!==${JSON.stringify(value)})throw new Error('${field.name} has no option ${value}')})()`);
+// Date fields use "today+N" in the contract, so an example never ends up in the past.
+export function resolveExample(value, now = new Date()) {
+  const m = /^today([+-]\d+)$/.exec(value);
+  if (!m) return value;
+  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + Number(m[1]));
+  return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((x) => String(x).padStart(2, '0')).join('-');
+}
+
+async function fill(page, field, raw) {
+  const value = resolveExample(raw);
+  // Browsers ignore pasted text in date and time inputs, so those are set directly.
+  const isPicker = !field.options && await page.evaluate(`['date','time'].includes(document.querySelector(${JSON.stringify(byName(field.name))})?.type)`);
+  if (!field.options && !isPicker) return page.type(byName(field.name), value);
+  return page.evaluate(`(()=>{const e=document.querySelector(${JSON.stringify(byName(field.name))});if(!e)throw new Error('Field not found: ${field.name}');e.value=${JSON.stringify(value)};e.dispatchEvent(new Event('input',{bubbles:true}));e.dispatchEvent(new Event('change',{bubbles:true}));if(e.value!==${JSON.stringify(value)})throw new Error('${field.name} does not accept ${value}')})()`);
 }
 
 const VISIBLE = `(e)=>!!e&&!e.hidden&&e.getClientRects().length>0`;
