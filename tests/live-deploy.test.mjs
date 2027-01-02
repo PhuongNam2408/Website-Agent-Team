@@ -114,6 +114,11 @@ test('an empty answer just before the update never wipes the tunnel', async () =
   assert.deepEqual(world.routes, old);
   assert.ok(!world.calls.some((c) => c.startsWith('PUT')));
 });
+test('a missing database address is asked for, never made up', async () => {
+  const plan = { host: 'shop.new.test', image: 'ghcr.io/x/shop', tag: 't1', port: 3000, appName: 'shop-production', envNames: ['DATABASE_URL'], volume: { name: 'v', mount: '/data' } };
+  await assert.rejects(run({ plan }), /SHOP_DATABASE_URL/);
+  assert.deepEqual(world.calls.filter((c) => !c.startsWith('GET')), []);
+});
 test('a wrong token stops everything before the first change', async () => {
   await assert.rejects(run({ tokens: { coolify: 'C', cloudflare: 'bad' } }), /Cloudflare refused/);
   assert.deepEqual(world.calls.filter((c) => !c.startsWith('GET')), []);

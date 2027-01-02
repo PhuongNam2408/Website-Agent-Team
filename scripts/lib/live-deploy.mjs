@@ -74,6 +74,12 @@ export async function deployLive({ root, project, env, plan, config, tokens, log
   const before = Object.fromEntries(await Promise.all(sites.map(async (u) => [u, await checkSite(u)])));
   for (const [u, s] of Object.entries(before)) log(`   ${u}: ${s}`);
 
+  // Only passwords and secrets can be made up here. Anything else, such as a database address, must come from the user.
+  const localName = (key) => `${project.replaceAll('-', '_').toUpperCase()}_${env === 'production' ? '' : env.toUpperCase() + '_'}${key}`;
+  const keys = app ? (await coolify('GET', `/applications/${app.uuid}/envs`)).map((e) => e.key) : [];
+  const unknown = envNames.filter((k) => !keys.includes(k) && !/(PASSWORD|SECRET)$/.test(k) && !process.env[localName(k)]);
+  if (unknown.length) throw new Error(`Add these to .env first: ${unknown.map(localName).join(', ')}`);
+
   // 2. The application in Coolify.
   log('2. Preparing the application in Coolify');
   const projectName = config.coolify_project ?? 'website-agent-team';
@@ -87,9 +93,8 @@ export async function deployLive({ root, project, env, plan, config, tokens, log
     await coolify('PATCH', `/applications/${app.uuid}`, { docker_registry_image_tag: tag });
     log(`   Reusing ${appName}`);
   }
-  const keys = (await coolify('GET', `/applications/${app.uuid}/envs`)).map((e) => e.key);
   for (const key of envNames.filter((k) => !keys.includes(k))) {
-    const local = `${project.replaceAll('-', '_').toUpperCase()}_${key}`;
+    const local = localName(key);
     let value = process.env[local];
     if (!value) { value = randomBytes(12).toString('base64url'); appendFileSync(join(root, '.env'), `\n${local}=${value}\n`); }
     await coolify('POST', `/applications/${app.uuid}/envs`, { key, value, is_preview: false, is_literal: true });

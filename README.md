@@ -2,7 +2,7 @@
 
 You describe a website, in any language. A team of AI agents does the rest, and you only talk to one of them: the coordinator.
 
-> **This is a demo of the idea.** The machinery (judging tool, playbook gate, ownership hook, sample website) really runs and has tests. The agents have their instructions, but **they have not built a website in Claude Code yet**. Nothing is connected to a real Coolify.
+> **Status:** the team has built and deployed its first real website, [`projects/coffee-shop/`](projects/coffee-shop), on a Raspberry Pi with Coolify and a Cloudflare tunnel. That is one run, led by one coordinator session. Expect rough edges.
 
 ## See it in one minute
 
@@ -72,10 +72,11 @@ npm run playbook -- verify      # find playbooks changed behind the gate
 | What an agent looks like | [`agents/judge.md`](.claude/agents/judge.md) |
 | What a playbook looks like | [`https-redirect-loop.md`](playbooks/infra/https-redirect-loop.md) |
 | What a rubric looks like | [`site-with-form.json`](playbooks/judge/site-with-form.json) |
-| What a project leaves behind | [`projects/writing-class/`](projects/writing-class) |
+| What the agents built themselves | [`projects/coffee-shop/`](projects/coffee-shop) |
+| A smaller example, written by hand | [`projects/writing-class/`](projects/writing-class) |
 | A scorecard with screenshots | [`judging/scorecard.md`](projects/writing-class/judging/scorecard.md) |
 
-`projects/writing-class/` was written by hand as an example. The agents did not make it. The class and its content are made up.
+Both the coffee shop and the writing class are made up.
 
 ## Use it with Claude Code
 
@@ -87,12 +88,22 @@ Open Claude Code in this directory and type:
 
 The team stops and waits for you three times: to approve the brief, the design, and going live.
 
-Copy `config.example.json` to `config.json` and fill in your domain. Git ignores that file. Tokens never go into any file.
+## Put a website online
+
+Once per computer: copy `config.example.json` to `config.json`, and `.env.example` to `.env`, and fill them in. Git ignores both files. `.env.example` says which permissions the two tokens need.
+
+```bash
+node scripts/deploy.mjs --project coffee-shop --env production          # preview, sends nothing
+node scripts/deploy.mjs --project coffee-shop --env production --live   # really deploys
+```
+
+The image must exist first: run the `image` workflow on GitHub. Only code that passed the judge can be built or deployed. The script adds one application, one tunnel route and one DNS record. It never deletes anything, and it checks your other websites before and after.
 
 ## What is missing
 
-- One website built from start to finish by the real agents.
-- A connection to Coolify. `scripts/deploy.mjs` only prints the plan.
-- A Next.js and PostgreSQL starter. The sample website uses plain Node so it runs right away.
+- A check of free RAM and disk before deploying; Coolify's API does not report them.
+- Automatic rollback when a deployment goes wrong, and backups of saved data.
+- A Next.js and PostgreSQL starter. Both websites use plain Node.
 - Rubrics that a machine can score for design and infrastructure.
+- The ownership hook was not active during the first real run, which used a cloud session, so the coordinator checked by hand who wrote which file.
 - The hook cannot catch every way to write a file from the shell. `verify` finds changed playbooks, but not code in `projects/` written by the wrong agent.
