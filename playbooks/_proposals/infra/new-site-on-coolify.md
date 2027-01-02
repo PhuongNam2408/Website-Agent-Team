@@ -43,7 +43,7 @@ Use when: a website goes to staging or production for the first time.
 - Keep `volume` and `env` even if the website needs neither; `env` can be `[]`.
 - Get these right before the first live run. On later runs the script updates the image and adds missing variables and volumes, but does not change the port or address of an existing application.
 
-**Environment variables.** The script reads the value of `ADMIN_PASSWORD` from `.env` as `<NAME>_ADMIN_PASSWORD` (capitals, hyphens become underscores). If it is not there, the script **generates a random value** and adds it to `.env`. That is right for passwords and wrong for anything else, such as `DATABASE_URL`: the user must put that value in `.env` before the live run. Staging and production read the same name, so a database website needs the value changed between the two. Values already in Coolify are never overwritten. (Databases have not been tried with this script yet.)
+**Environment variables.** The script reads `ADMIN_PASSWORD` from `.env` as `<NAME>_ADMIN_PASSWORD` for production and `<NAME>_STAGING_ADMIN_PASSWORD` for staging (capitals, hyphens become underscores). If a name ending in PASSWORD or SECRET is missing, the script **generates a random value** and adds it to `.env`. Anything else, such as `DATABASE_URL`, must be put in `.env` by the user first; the script stops and says which name it needs. Values already in Coolify are never overwritten. (Databases have not been tried with this script yet.)
 
 ## 3. Preview and report
 
@@ -96,7 +96,7 @@ node --env-file=.env -e '
 const [url, key] = process.argv.slice(1);
 fetch(url, { headers: { authorization: "Basic " + btoa("admin:" + process.env[key]) } })
   .then(async (r) => console.log(r.status, (await r.text()).split("\n").filter((l) => l.includes("TEST"))));
-' https://<address>/<list path from contract.json> <NAME>_ADMIN_PASSWORD
+' https://<address>/<list path from contract.json> <the variable name printed by the script>
 ```
 
 4. On staging, run the live command again and repeat step 3. The entry must still be there; this proves that the volume works.
