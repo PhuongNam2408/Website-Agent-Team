@@ -21,17 +21,17 @@
     "approved_by": "user"
   },
   "designer/landing-page.md": {
-    "version": 1,
-    "hash": "374bcf9af5a24c3e",
-    "at": "2026-12-30T23:49:58.590Z",
-    "reason": "Starter version",
+    "version": 2,
+    "hash": "aae93452cdf603b7",
+    "at": "2027-01-02T11:46:26.732Z",
+    "reason": "The coffee-shop mockup failed round 1 because text ran over a picture between 900 and 1080 px, while only 320, 360, 768, 1200 and 1600 px had been checked. The new version checks the widths in between, ties text and picture to one line, and adds two smaller lessons from the same job (drawings that look like something else, typefaces that change the content).",
     "approved_by": "user"
   },
   "frontend/signup-form.md": {
-    "version": 1,
-    "hash": "a48a3b0baec166ff",
-    "at": "2026-12-30T23:49:58.590Z",
-    "reason": "Starter version",
+    "version": 2,
+    "hash": "db6ac659910ac48b",
+    "at": "2027-01-02T11:46:26.802Z",
+    "reason": "On the coffee-shop site, the old steps let five form faults through. A chosen date lost its year at some widths, an 80-letter name made the page 912 px wide, a scroll still running pushed a required line off screen after sending, errors stayed after the field was corrected, and phone links were too short to tap. The new version has a rule for each, and says how to test so that they show up.",
     "approved_by": "user"
   },
   "infra/https-redirect-loop.md": {
@@ -42,10 +42,10 @@
     "approved_by": "user"
   },
   "infra/new-site-on-coolify.md": {
-    "version": 1,
-    "hash": "d57956476115ea21",
-    "at": "2026-12-30T23:49:58.593Z",
-    "reason": "Starter version",
+    "version": 2,
+    "hash": "c74b2b765866289c",
+    "at": "2027-01-02T11:46:26.625Z",
+    "reason": "v1 was written before the script could deploy. It described manual steps (webhook, port, volume, tunnel route) that scripts/deploy.mjs --live now does, asked for a registry login that a public image does not need, and required a wildcard tunnel route that turned out to be unnecessary. It also missed what the first real deployment showed - the image workflow must be started by hand, a new address can show error 1033 before it is deployed, plain http is not redirected, and only a real form entry proves that the site works. The new version follows the script and covers those points.",
     "approved_by": "user"
   },
   "judge/design-mockup.md": {
@@ -70,10 +70,10 @@
     "approved_by": "user"
   },
   "tester/test-a-form.md": {
-    "version": 1,
-    "hash": "c2dd61e0329e8be6",
-    "at": "2026-12-30T23:49:58.591Z",
-    "reason": "Starter version",
+    "version": 2,
+    "hash": "12edae9cb0f3fb03",
+    "at": "2027-01-02T11:46:26.831Z",
+    "reason": "v1 had nothing on dates, hourly limits or the page itself, so bugs that only show near midnight, on long names or during a scroll had no test; the new version adds those and a check that each test can really fail",
     "approved_by": "user"
   }
 }
